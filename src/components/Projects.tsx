@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { runCommand } from '../commands';
 import { startCompare } from '../versioning';
 import { connectServer, disconnectServer, listProjects, useStoreLink, type ListedProject } from '../storage/sync';
+import { useConfig } from '../config';
 
 const run = (m: string, a: Record<string, unknown>) => runCommand(m, a, 'ui');
 const notify = (e: unknown) => useStore.getState().notify((e as Error).message);
@@ -12,6 +13,7 @@ const size = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.ma
 
 function Row({ p, onDone }: { p: ListedProject; onDone: () => void }) {
   const t = useT();
+  const browserOnly = useConfig((c) => c.browserOnly);
   const url = useStoreLink((s) => s.url);
   const own = useStoreLink((s) => s.own);
   const act = (m: string, a: Record<string, unknown>) => run(m, a).then(onDone).catch(notify);
@@ -31,12 +33,12 @@ function Row({ p, onDone }: { p: ListedProject; onDone: () => void }) {
             {t('st.openBtn')}
           </button>
         )}
-        {url && !own && p.source === 'local' && (
+        {!browserOnly && url && !own && p.source === 'local' && (
           <button className="btn" onClick={() => void act('move_project', { id: p.id, to: 'server' })}>
             {t('st.toServer')}
           </button>
         )}
-        {!own && p.source === 'server' && (
+        {!browserOnly && !own && p.source === 'server' && (
           <button className="btn" onClick={() => void act('move_project', { id: p.id, to: 'local' })}>
             {t('st.toLocal')}
           </button>
@@ -48,6 +50,7 @@ function Row({ p, onDone }: { p: ListedProject; onDone: () => void }) {
 
 export function ProjectsPanel() {
   const t = useT();
+  const browserOnly = useConfig((c) => c.browserOnly);
   const link = useStoreLink();
   const [list, setList] = useState<ListedProject[]>([]);
   const [url, setUrl] = useState(/^https?:/.test(location.protocol) ? location.origin : '');
@@ -65,7 +68,7 @@ export function ProjectsPanel() {
   const remote = list.filter((p) => p.source === 'server');
   return (
     <div className="pj-panel">
-      <section className="pj-link">
+      {!browserOnly && <section className="pj-link">
         <h4>{t('st.archive')}</h4>
         {link.url && !link.own ? (
           <>
@@ -99,12 +102,13 @@ export function ProjectsPanel() {
             </button>
           </div>
         )}
-      </section>
+      </section>}
       <section>
         <h4>{t('st.here')}</h4>
+        {browserOnly && <p className="pj-meta">Saved on this device. Use Save project in the menu to download a backup.</p>}
         {local.length ? local.map((p) => <Row key={p.id} p={p} onDone={refresh} />) : <p className="pj-meta">{t('st.noneHere')}</p>}
       </section>
-      {link.url && (
+      {!browserOnly && link.url && (
         <section>
           <h4>{t('st.onServer', { name: link.name ?? link.url })}</h4>
           {remote.length ? remote.map((p) => <Row key={p.id} p={p} onDone={refresh} />) : <p className="pj-meta">{t('st.noneThere')}</p>}

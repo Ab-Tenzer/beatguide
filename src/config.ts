@@ -13,6 +13,8 @@ export interface Features {
 }
 export interface InstanceConfig {
   instanceName: string | null;
+  /** A browser-only studio with no AI providers, remote servers or publishing integrations. */
+  browserOnly: boolean;
   defaultLanguage: 'en' | 'it' | null;
   features: Features;
   pluginCatalogUrl: string | null;
@@ -23,9 +25,10 @@ export interface InstanceConfig {
 }
 
 export const DEFAULT_CONFIG: InstanceConfig = {
-  instanceName: null,
-  defaultLanguage: null,
-  features: { byoKey: true, plugins: true, collab: true },
+  instanceName: "BeatGuide",
+  browserOnly: true,
+  defaultLanguage: "en",
+  features: { byoKey: false, plugins: false, collab: false },
   pluginCatalogUrl: null,
   collabServer: null,
   remoteMcp: false,
@@ -39,9 +42,10 @@ export function parseConfig(raw: unknown): InstanceConfig {
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
   const cs = c.collabServer && typeof c.collabServer === 'object' ? (c.collabServer as Record<string, unknown>) : null;
   return {
-    instanceName: str(c.instanceName),
-    defaultLanguage: c.defaultLanguage === 'it' || c.defaultLanguage === 'en' ? c.defaultLanguage : null,
-    features: { byoKey: bool(f.byoKey, true), plugins: bool(f.plugins, true), collab: bool(f.collab, true) },
+    instanceName: str(c.instanceName) ?? DEFAULT_CONFIG.instanceName,
+    browserOnly: bool(c.browserOnly, DEFAULT_CONFIG.browserOnly),
+    defaultLanguage: c.defaultLanguage === 'it' || c.defaultLanguage === 'en' ? c.defaultLanguage : DEFAULT_CONFIG.defaultLanguage,
+    features: { byoKey: bool(f.byoKey, DEFAULT_CONFIG.features.byoKey), plugins: bool(f.plugins, DEFAULT_CONFIG.features.plugins), collab: bool(f.collab, DEFAULT_CONFIG.features.collab) },
     pluginCatalogUrl: str(c.pluginCatalogUrl),
     collabServer: cs ? { relay: str(cs.relay) ?? undefined, signaling: Array.isArray(cs.signaling) ? cs.signaling.filter((x): x is string => typeof x === 'string') : undefined } : null,
     remoteMcp: c.remoteMcp === true,

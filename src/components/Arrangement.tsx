@@ -1,3 +1,4 @@
+import { useConfig } from '../config';
 import { RegionFlags, RulerFlags } from './Flubs';
 import { ContributionBadge } from './Ensemble';
 import { useEnsemble } from '../ensemble/engines';
@@ -306,6 +307,7 @@ const TrackRow = memo(function TrackRow({ track, regions }: { track: Track; regi
 });
 
 function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
+  const browserOnly = useConfig((c) => c.browserOnly);
   const set = useStore((s) => s.set);
   const commit = useStore((s) => s.commit);
   const [renaming, setRenaming] = useState(false);
@@ -372,7 +374,7 @@ function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
           A
         </button>
         {track.kind === 'audio' && <ArmButton trackId={track.id} />}
-        <button
+        {!browserOnly && (<button
           className="ms gen"
           onClick={() => {
             // Generate for this track: any engine — on this computer, the user's cloud services, OpenBand's own.
@@ -383,7 +385,7 @@ function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
           aria-label={t('arr.generate')}
         >
           ✦
-        </button>
+        </button>)}
       </div>
       <button className="th-delete" onClick={() => commands.delete_track({ track_id: track.id })} title={t('arr.deleteTrack')}>
         <I.Trash width={14} height={14} />

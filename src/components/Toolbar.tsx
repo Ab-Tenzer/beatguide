@@ -159,6 +159,7 @@ function Lcd() {
 }
 
 function ProjectMenu() {
+  const browserOnly = useConfig((c) => c.browserOnly);
   const [open, setOpen] = useState(false);
   const pwa = usePwa();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -224,7 +225,7 @@ function ProjectMenu() {
               {t('menu.importDaw')}
             </button>
             <button onClick={() => (close(), void Promise.resolve(commands.export_dawproject({})).catch((e: Error) => s.notify(e.message)))}>{t('menu.exportDaw')}</button>
-            <button onClick={() => (close(), useOverlays.setState({ exportPlatforms: true }))}>{t('ex.menu')}</button>
+            {!browserOnly && <button onClick={() => (close(), useOverlays.setState({ exportPlatforms: true }))}>{t('ex.menu')}</button>}
             <hr />
             <button onClick={() => (close(), useOverlays.setState({ shortcuts: true }))}>{t('sc.title')} (?)</button>
             {!pwa.installed && (pwa.canInstall || isSafari()) && (
@@ -277,6 +278,7 @@ function ProblemsBadge() {
 export function Toolbar() {
   const s = useStore();
   const collabOn = useConfig((c) => c.features.collab);
+  const browserOnly = useConfig((c) => c.browserOnly);
   const p = s.project;
   const t = useT();
   const toggleBottom = (b: typeof s.bottom) => s.set({ bottom: s.bottom === b ? null : b });
@@ -295,7 +297,7 @@ export function Toolbar() {
             </defs>
             <path d="M8 40c7 0 7-16 14-16s7 16 14 16 7-16 14-16" fill="none" stroke="url(#bg)" strokeWidth="7" strokeLinecap="round" />
           </svg>
-          <input className="project-name" value={p.name} onChange={(e) => s.commit((d) => void (d.name = e.target.value), { history: false })} />
+          <input className="project-name" aria-label="Song name" value={p.name} onChange={(e) => s.commit((d) => void (d.name = e.target.value), { history: false })} />
         </div>
         <button className={`icon-btn ${s.libraryOpen ? 'on' : ''}`} onClick={() => s.set({ libraryOpen: !s.libraryOpen })} title={t('tb.library')}>
           <I.Library />
@@ -369,20 +371,21 @@ export function Toolbar() {
             onChange={(e) => s.commit((d) => void (d.masterVolume = Number(e.target.value)), { history: false })}
           />
         </div>
-        <VoiceButton />
+        {!browserOnly && <VoiceButton />}
         <button className={`icon-btn ${s.keyboardOpen ? 'on' : ''}`} onClick={() => s.set({ keyboardOpen: !s.keyboardOpen })} title={t('tb.typing')}>
           <I.Keyboard />
         </button>
         <ProblemsBadge />
-        {collabOn && <ShareButton />}
-        <button className="icon-btn create-btn" onClick={() => useEnsemble.setState({ createOpen: true })} title={t('en.createTip')}>
+        {!browserOnly && collabOn && <ShareButton />}
+        {!browserOnly && (<button className="icon-btn create-btn" onClick={() => useEnsemble.setState({ createOpen: true })} title={t('en.createTip')}>
           <span aria-hidden>✦</span> <span className="create-label">{t('en.createShort')}</span>
-        </button>
-        <button className={`ai-pill ${s.bridgeStatus}`} onClick={() => s.set({ aiOpen: !s.aiOpen })} title={t('tb.ai')}>
+        </button>)}
+        {!browserOnly && (<button className={`ai-pill ${s.bridgeStatus}`} onClick={() => s.set({ aiOpen: !s.aiOpen })} title={t('tb.ai')}>
           <span className="dot" />
           <I.Sparkles width={15} height={15} />
           <span>{s.bridgeStatus === 'connected' ? t('tb.aiConnected') : 'MCP'}</span>
-        </button>
+        </button>)}
+        {browserOnly && <button className="btn primary beatguide-export" onClick={openWavExport}>Export WAV</button>}
         <ProjectMenu />
       </div>
     </header>

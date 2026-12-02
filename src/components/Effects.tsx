@@ -10,6 +10,7 @@ import { Knob } from './Knob';
 import * as I from './Icons';
 import { PluginSlots } from './Plugins';
 import { LevelMatchControl } from './LevelMatch';
+import { useConfig } from '../config';
 
 export function Effects() {
   const project = useStore((s) => s.project);
@@ -52,6 +53,7 @@ function GrMeter({ trackId }: { trackId: string }) {
 }
 
 function TrackEffects({ track }: { track: Track }) {
+  const pluginsOn = useConfig((c) => c.features.plugins);
   const project = useStore((s) => s.project);
   const commit = useStore((s) => s.commit);
   const checkpoint = useStore((s) => s.checkpoint);
@@ -140,7 +142,7 @@ function TrackEffects({ track }: { track: Track }) {
           )}
         </div>
       </Unit>
-      <PluginSlots track={track} />
+      {pluginsOn && <PluginSlots track={track} />}
     </div>
   );
 }

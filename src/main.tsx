@@ -73,27 +73,32 @@ startLowLatency();
 initGhosts();
 // ?debug: the engine and the store on window.openband, for diagnostics and end-to-end tests.
 if (new URLSearchParams(location.search).has('debug')) (window as unknown as { openband: unknown }).openband = { engine, useStore, renderBuffer, Tone, commands, analysis: { loudness, truePeak }, native: { testSlot }, nativeStatus: useNativeStatus, restartNative, nativeParam, liveNative, freeze: { freezeNativeTracks, trackHash }, samples: { importSample }, encodePcm, lowLatency: { setLowLatency, syncMonitoring, useLowLatency }, ghost: { useGhost, requestGhosts, acceptGhost }, separation: { setModelSource, useSeparationModel }, voice: { handleHeard, setVoiceControl, useVoice, setVoskSources }, session: { scoreAndComp, summary: sessionSummary, useSession }, taste: { learnFromRanking, resetTaste, tasteByCapability }, release: { releaseKit, renderVideo }, camera: { startCameraTake, stopCameraTake }, cassette: { getCassette, latest: latestOf, fileCassette, b64: toB64u, intakeReply }, midiInput: { liveNoteOn, liveNoteOff }, publishing: { saveCredentials, authorizeUrl, refreshTargets, usePublish }, liveJam: { liveJamAnchor, useLiveJam }, soundmatch: { analyseTarget, matchSound, renderCandidates, synthSchema, toUnit, yinTrack, distance, noteFeatures } };
-initJam();
 initFirstRun();
-void loadKeyState();
 initPwa();
 initDiagnostics();
-connectBridge();
 initMidi();
 // G7: pending timestamps are upgraded when the local OpenBand is there, and every 30 minutes.
 const upgradePending = () => {
   if (useBridge.getState().protect && (useStore.getState().project.protections ?? []).some((x) => x.state === 'pending')) void import('./protect/protect').then((m) => m.upgradeProtections()).catch(() => {});
 };
-useBridge.subscribe((s, prev) => s.protect && !prev.protect && upgradePending());
-setInterval(upgradePending, 30 * 60000);
+
 
 // The instance's config.json (if any) is read before the first render.
-initDevices();
 const testRunPort = new URLSearchParams(location.search).get('testrun');
 if (testRunPort) void import('./tests/testrun').then((m) => m.testRun(testRunPort));
-else void restoreServer();
+
 void loadConfig().finally(() => {
   const cfg = getConfig();
+  document.documentElement.dataset.studio = cfg.browserOnly ? "beatguide" : "openband";
+  if (!cfg.browserOnly) {
+    initJam();
+    void loadKeyState();
+    connectBridge();
+    initDevices();
+    if (!testRunPort) void restoreServer();
+    useBridge.subscribe((s, prev) => s.protect && !prev.protect && upgradePending());
+    setInterval(upgradePending, 30 * 60000);
+  }
   if (cfg.defaultLanguage && !savedLanguage()) useLang.setState({ lang: cfg.defaultLanguage });
   createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>

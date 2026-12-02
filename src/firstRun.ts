@@ -11,6 +11,7 @@ import { keyFromProfile, profileFromNotes } from './analysis/key';
 import { recordFromMic } from './recording';
 import { TEMPLATES } from './templates';
 import { advanceTour, startTour, type TourState } from './tour';
+import { getConfig } from './config';
 
 // ---------------------------------------------------------------- devices
 
@@ -99,7 +100,7 @@ export function initFirstRun() {
     if (t && t.step !== 'done') {
       const next = advanceTour(t, snapshot());
       if (next !== t) {
-        if (next.step === 'done') endTour();
+        if (next.step === 'done' || (next.step === 'ai' && getConfig().browserOnly)) endTour();
         else useTour.setState({ tour: next });
       }
     }

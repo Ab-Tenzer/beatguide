@@ -10,8 +10,11 @@ describe('instance config', () => {
   it('features.byoKey=false hides the API key option', () => {
     const c = parseConfig({ instanceName: 'Liceo Musicale', defaultLanguage: 'it', features: { byoKey: false }, collabServer: { relay: 'wss://music.school/collab', signaling: ['wss://music.school/signal', 3] } });
     expect(connectTabs(c.features)).toEqual(['desktop', 'cli']);
-    expect(connectTabs(DEFAULT_CONFIG.features)).toEqual(['desktop', 'cli', 'key']);
-    expect(connectTabs(DEFAULT_CONFIG.features, true)).toEqual(['remote', 'desktop', 'cli', 'key']);
+    expect(connectTabs(DEFAULT_CONFIG.features)).toEqual(['desktop', 'cli']);
+    expect(DEFAULT_CONFIG.browserOnly).toBe(true);
+    expect(DEFAULT_CONFIG.features).toEqual({ byoKey: false, plugins: false, collab: false });
+    expect(connectTabs(parseConfig({ features: { byoKey: true } }).features)).toEqual(['desktop', 'cli', 'key']);
+    expect(connectTabs(DEFAULT_CONFIG.features, true)).toEqual(['remote', 'desktop', 'cli']);
     expect(parseConfig({ remoteMcp: true }).remoteMcp).toBe(true);
     expect(parseConfig({ remoteMcp: 'yes' }).remoteMcp).toBe(false);
     expect(c).toMatchObject({ instanceName: 'Liceo Musicale', defaultLanguage: 'it', collabServer: { relay: 'wss://music.school/collab', signaling: ['wss://music.school/signal'] } });

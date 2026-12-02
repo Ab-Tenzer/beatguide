@@ -21,6 +21,38 @@
   color-scheme: dark;
 }
 
+/* BeatGuide's browser studio: readable onboarding and clear touch targets. */
+html[data-studio='beatguide'] {
+  --dim: #9aa3ba;
+  --accent: #b69aff;
+}
+html[data-studio='beatguide'] body { font-size: 14px; }
+.beatguide-note { margin-top: 20px; color: var(--muted); line-height: 1.6; }
+.beatguide-note p { margin: 0 0 8px; font-size: 16px; }
+.beatguide-note a { color: #c8b8ff; font-size: 14px; }
+.beatguide-export { white-space: nowrap; }
+html[data-studio='beatguide'] .welcome-head h1 { font-size: clamp(32px, 5vw, 46px); letter-spacing: -0.04em; }
+html[data-studio='beatguide'] .welcome-head p { font-size: 18px; color: #cbd0df; }
+html[data-studio='beatguide'] .welcome-choice b { font-size: 16px; }
+html[data-studio='beatguide'] .welcome-choice small { font-size: 14px; }
+html[data-studio='beatguide'] .welcome-foot { font-size: 14px; }
+html[data-studio='beatguide'] .dock-tabs { overflow-x: auto; }
+html[data-studio='beatguide'] .dock-tabs > button { flex-shrink: 0; }
+@media (pointer: coarse) {
+  html[data-studio='beatguide'] .toolbar .icon-btn,
+  html[data-studio='beatguide'] .toolbar .t-btn { min-width: 42px; min-height: 42px; }
+  html[data-studio='beatguide'] .btn,
+  html[data-studio='beatguide'] .menu > button { min-height: 44px; }
+  html[data-studio='beatguide'] .toolbar { overflow-x: auto; }
+}
+@media (max-width: 700px) {
+  html[data-studio='beatguide'] .welcome-card { padding: 20px; }
+  html[data-studio='beatguide'] .welcome-choices { grid-template-columns: 1fr 1fr; }
+  html[data-studio='beatguide'] .welcome-choice { padding: 12px; }
+  html[data-studio='beatguide'] .toolbar { overflow-x: auto; }
+  html[data-studio='beatguide'] .toolbar > .tb-group { flex-shrink: 0; }
+}
+
 * {
   box-sizing: border-box;
 }

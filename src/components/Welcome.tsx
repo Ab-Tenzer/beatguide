@@ -10,6 +10,7 @@ import { TEMPLATES } from '../templates';
 import { beginTour, endTour, humAnIdea, measureLatency, openTemplate, surpriseMe, useDevices, useTour } from '../firstRun';
 import { openProjectFile, pickFiles } from './ImportUI';
 import { runCommand } from '../commands';
+import { useConfig } from '../config';
 import { TOUR_STEPS } from '../tour';
 import * as I from './Icons';
 
@@ -53,6 +54,8 @@ function Logo({ size = 64 }: { size?: number }) {
 }
 
 export function Welcome() {
+  const browserOnly = useConfig((c) => c.browserOnly);
+  const instanceName = useConfig((c) => c.instanceName);
   const name = useStore((s) => s.project.name);
   const set = useStore((s) => s.set);
   const lang = useLang((s) => s.lang);
@@ -75,7 +78,9 @@ export function Welcome() {
   const cards: { id: string; emoji: string; title: MessageKey; sub: MessageKey; run: () => Promise<unknown> }[] = [
     { id: 'surprise', emoji: '🎲', title: 'wel.surprise', sub: 'wel.surpriseSub', run: () => surpriseMe() },
     { id: 'hum', emoji: '🎤', title: 'wel.hum', sub: 'wel.humSub', run: () => humAnIdea() },
-    { id: 'ai', emoji: '🤖', title: 'wel.ai', sub: 'wel.aiSub', run: async () => set({ aiOpen: true }) },
+    browserOnly
+      ? { id: 'blank', emoji: '🎹', title: 'menu.new', sub: 'bg.newSub', run: () => runCommand('new_project', { name: 'My first track', bpm: 100 }, 'ui') }
+      : { id: 'ai', emoji: '🤖', title: 'wel.ai', sub: 'wel.aiSub', run: async () => set({ aiOpen: true }) },
     { id: 'file', emoji: '📂', title: 'wel.file', sub: 'wel.fileSub', run: () => openAnyFile() },
   ];
   return (
@@ -85,8 +90,8 @@ export function Welcome() {
         <div className="welcome-head">
           <Logo />
           <div>
-            <h1>OpenBand</h1>
-            <p>{t('splash.tagline')}</p>
+            <h1>{instanceName ?? 'OpenBand'}</h1>
+            <p>{browserOnly ? 'Make music. Build your sound.' : t('splash.tagline')}</p>
           </div>
         </div>
         <div className="welcome-choices">
@@ -120,6 +125,12 @@ export function Welcome() {
             ))}
           </span>
         </div>
+        {browserOnly && (
+          <div className="beatguide-note">
+            <p>Start with a beat, add your melody, then export your track. Your projects stay in this browser. Use <strong>Save project</strong> to keep a backup.</p>
+            <a href="https://github.com/iltempe/openband" target="_blank" rel="noreferrer">Built on OpenBand · MIT licence</a>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -180,6 +191,8 @@ export function TemplateGallery() {
 const TOUR_TARGET: Record<string, string> = { play: '.t-play', region: '.lane', note: '.pr-grid', mixer: '.dock-tabs', ai: '.ai-pill' };
 
 export function TourCard() {
+  const browserOnly = useConfig((c) => c.browserOnly);
+  const steps = TOUR_STEPS.filter((step) => !browserOnly || step !== "ai");
   const tour = useTour((x) => x.tour);
   const t = useT();
   const step = tour && tour.step !== 'done' ? tour.step : null;
@@ -190,11 +203,11 @@ export function TourCard() {
     return () => el?.classList.remove('tour-target');
   }, [step]);
   if (!step) return null;
-  const n = TOUR_STEPS.indexOf(step) + 1;
+  const n = steps.indexOf(step) + 1;
   return (
     <div className="tour-card" role="status">
       <div className="tour-progress">
-        {TOUR_STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <span key={s} className={i < n ? 'on' : ''} />
         ))}
       </div>

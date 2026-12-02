@@ -7,6 +7,7 @@ import { useBridge } from '../bridge';
 import { useStore } from '../store';
 import { APP_VERSION } from '../diagnostics';
 import { desktop, type DesktopUpdateInfo } from '../desktop';
+import { useConfig } from '../config';
 
 export const useAbout = create<{ open: boolean; available: string | null }>(() => ({ open: false, available: null }));
 export const openAbout = () => useAbout.setState({ open: true });
@@ -24,6 +25,8 @@ export function initUpdateNotice() {
 
 export function About() {
   const t = useT();
+  const browserOnly = useConfig((s) => s.browserOnly);
+  const instanceName = useConfig((s) => s.instanceName);
   const open = useAbout((s) => s.open);
   const bridge = useBridge();
   const [info, setInfo] = useState<DesktopUpdateInfo | null>(null);
@@ -42,11 +45,34 @@ export function About() {
     }
   };
   useEffect(() => {
+    if (browserOnly) return;
     if (open) void check();
     desktop?.update?.onProgress(({ fraction }) => setProgress(fraction));
-  }, [open]);
+  }, [open, browserOnly]);
   if (!open) return null;
   const close = () => state !== 'installing' && useAbout.setState({ open: false });
+  if (browserOnly) {
+    const name = instanceName || 'BeatGuide';
+    return (
+      <div className="modal-scrim" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+        <div className="modal wav-export about" role="dialog" aria-modal="true" aria-label={`About ${name}`}>
+          <div className="modal-head">
+            <div className="lib-title">About {name}</div>
+          </div>
+          <div className="wav-export-body">
+            <p className="ab-version"><b>{name}</b> · Make music in your browser</p>
+            <p>Your projects are saved in this browser on this device. Use Save project in the menu to keep a backup you can reopen later. Clearing browser data can remove your saved work.</p>
+            <p>Export a WAV to share your music. Keep the project file too so you can continue editing.</p>
+            <p className="ca-note">
+              Built on <a href="https://github.com/iltempe/openband" target="_blank" rel="noreferrer">OpenBand</a> {APP_VERSION}. Original studio code © 2026 OpenBand contributors, under the{' '}
+              <a href="./licenses/openband.txt" target="_blank" rel="noreferrer">MIT licence</a>.
+            </p>
+            <div className="row"><button className="btn" onClick={close}>{t('about.close')}</button></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const install = async () => {
     setState('installing');
     setProgress(0);

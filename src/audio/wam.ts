@@ -125,6 +125,7 @@ function factory(url: string) {
 
 /** Instantiate a plugin in the given (native) audio context. */
 export async function createWam(url: string, ctx: BaseAudioContext, state?: unknown): Promise<WamInstance> {
+  if (!getConfig().features.plugins) throw new Error('Plugins are turned off for this music studio');
   const [group, F] = await Promise.all([hostGroup(ctx), factory(url)]);
   const instance = await F.createInstance(group, ctx, state ?? undefined);
   if (state !== undefined && state !== null) {

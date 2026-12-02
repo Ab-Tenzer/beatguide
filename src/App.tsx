@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useConfig } from './config';
 import { getRegion, useStore } from './store';
 import { clamp } from './music';
 import { commands } from './commands';
@@ -213,6 +214,8 @@ function useFileDrop() {
 }
 
 export function App() {
+  const browserOnly = useConfig((c) => c.browserOnly);
+  const pluginsOn = useConfig((c) => c.features.plugins);
   useShortcuts();
   useFileDrop();
   const s = useStore();
@@ -265,30 +268,30 @@ export function App() {
                 <button className={s.bottom === 'versions' ? 'on' : ''} onClick={() => s.set({ bottom: 'versions' })}>
                   <I.Cycle width={14} height={14} /> {t('ver.tab')}
                 </button>
-                <button className={s.bottom === 'proposals' ? 'on' : ''} onClick={() => s.set({ bottom: 'proposals' })}>
+                {!browserOnly && (<button className={s.bottom === 'proposals' ? 'on' : ''} onClick={() => s.set({ bottom: 'proposals' })}>
                   <span aria-hidden>⇄</span> {t('pr.tab')}
-                </button>
-                <button className={s.bottom === 'cassettes' ? 'on' : ''} onClick={() => s.set({ bottom: 'cassettes' })}>
+                </button>)}
+                {!browserOnly && (<button className={s.bottom === 'cassettes' ? 'on' : ''} onClick={() => s.set({ bottom: 'cassettes' })}>
                   <span aria-hidden>▭</span> {t('ca2.tab')}
-                </button>
+                </button>)}
                 <button className={s.bottom === 'projects' ? 'on' : ''} onClick={() => s.set({ bottom: 'projects' })}>
                   <span aria-hidden>▤</span> {t('st.tab')}
                 </button>
-                <button className={s.bottom === 'rehearsal' ? 'on' : ''} onClick={() => s.set({ bottom: 'rehearsal' })}>
+                {!browserOnly && (<button className={s.bottom === 'rehearsal' ? 'on' : ''} onClick={() => s.set({ bottom: 'rehearsal' })}>
                   <span aria-hidden>●</span> {t('bx.tab')}
-                </button>
-                <button className={s.bottom === 'clips' ? 'on' : ''} onClick={() => s.set({ bottom: 'clips' })}>
+                </button>)}
+                {!browserOnly && (<button className={s.bottom === 'clips' ? 'on' : ''} onClick={() => s.set({ bottom: 'clips' })}>
                   <span aria-hidden>▯</span> {t('cl.tab')}
-                </button>
-                <button className={s.bottom === 'devices' ? 'on' : ''} onClick={() => s.set({ bottom: 'devices' })}>
+                </button>)}
+                {!browserOnly && (<button className={s.bottom === 'devices' ? 'on' : ''} onClick={() => s.set({ bottom: 'devices' })}>
                   <span aria-hidden>◎</span> {t('dv.tab')}
-                </button>
-                <button className={s.bottom === 'ensemble' ? 'on' : ''} onClick={() => s.set({ bottom: 'ensemble' })}>
+                </button>)}
+                {!browserOnly && (<button className={s.bottom === 'ensemble' ? 'on' : ''} onClick={() => s.set({ bottom: 'ensemble' })}>
                   <span aria-hidden>✦</span> {t('en.tab')}
-                </button>
-                <button className={s.bottom === 'release' ? 'on' : ''} onClick={() => s.set({ bottom: 'release' })}>
+                </button>)}
+                {!browserOnly && (<button className={s.bottom === 'release' ? 'on' : ''} onClick={() => s.set({ bottom: 'release' })}>
                   <span aria-hidden>◉</span> {t('rel.tab')}
-                </button>
+                </button>)}
                 <div className="eb-spacer" />
                 <button className="dock-close" onClick={() => s.set({ bottom: null })}>
                   <I.Close width={14} height={14} />
@@ -305,41 +308,41 @@ export function App() {
                 {s.bottom === 'comments' && <CommentsPanel />}
                 {s.bottom === 'versions' && <VersionsPanel />}
                 {s.bottom === 'projects' && <ProjectsPanel />}
-                {s.bottom === 'proposals' && <ProposalsPanel />}
-                {s.bottom === 'cassettes' && <CassettesPanel />}
-                {s.bottom === 'devices' && <DevicesPanel />}
-                {s.bottom === 'clips' && <ClipsPanel />}
-                {s.bottom === 'rehearsal' && <RehearsalPanel />}
+                {!browserOnly && s.bottom === 'proposals' && <ProposalsPanel />}
+                {!browserOnly && s.bottom === 'cassettes' && <CassettesPanel />}
+                {!browserOnly && s.bottom === 'devices' && <DevicesPanel />}
+                {!browserOnly && s.bottom === 'clips' && <ClipsPanel />}
+                {!browserOnly && s.bottom === 'rehearsal' && <RehearsalPanel />}
                 {s.bottom === 'flubs' && <FlubsPanel />}
-                {s.bottom === 'ensemble' && <EnsemblePanel />}
-                {s.bottom === 'release' && <ReleasePanel />}
+                {!browserOnly && s.bottom === 'ensemble' && <EnsemblePanel />}
+                {!browserOnly && s.bottom === 'release' && <ReleasePanel />}
                 {s.bottom === 'pilot' && <PilotPanel />}
               </div>
             </div>
           )}
         </div>
-        {s.aiOpen && <AIPanel />}
+        {!browserOnly && s.aiOpen && <AIPanel />}
       </div>
       {s.keyboardOpen && <MusicalTyping />}
       <SoundFontDialog />
       <RecoveryBanner />
       <DawReportDialog />
-      <CreateDialog />
-      <PublishConfirm />
+      {!browserOnly && <CreateDialog />}
+      {!browserOnly && <PublishConfirm />}
       <WavExport />
       <AudioSettings />
       <About />
-      <ExportPlatformsDialog />
-      <PluginRestoreOverlay />
+      {!browserOnly && <ExportPlatformsDialog />}
+      {!browserOnly && pluginsOn && <PluginRestoreOverlay />}
       <MicOverlay />
       <TakesDialog />
       <ABOverlay />
-      <ExplainMenu />
+      {!browserOnly && <ExplainMenu />}
       <CompareBanner />
-      <JoinDialog />
+      {!browserOnly && <JoinDialog />}
       <DiagnosticsPage />
-      <PluginBrowser />
-      <PluginWindow />
+      {!browserOnly && pluginsOn && <PluginBrowser />}
+      {!browserOnly && pluginsOn && <PluginWindow />}
       {s.toast && <div className="toast">{s.toast}</div>}
       {s.isRecording && <div className="rec-glow" />}
       {!s.audioReady && <Welcome />}

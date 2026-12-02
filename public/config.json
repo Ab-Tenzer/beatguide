@@ -1,0 +1,9 @@
+{
+  "instanceName": "BeatGuide",
+  "browserOnly": true,
+  "defaultLanguage": "en",
+  "features": { "byoKey": false, "plugins": false, "collab": false },
+  "pluginCatalogUrl": null,
+  "collabServer": { "relay": null, "signaling": [] },
+  "remoteMcp": false
+}

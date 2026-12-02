@@ -1,7 +1,7 @@
 {
-  "name": "OpenBand",
-  "short_name": "OpenBand",
-  "description": "The open-source music studio that you — or your AI — can play.",
+  "name": "BeatGuide",
+  "short_name": "BeatGuide",
+  "description": "Make beats, write melodies, record ideas and download your music.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
