@@ -45,6 +45,23 @@ Browser storage belongs to that browser and device. It is not an account or clou
 
 Use your own recordings or audio you have permission to use. The software licence does not grant rights to third-party samples you import.
 
+## Music goals, XP and streaks
+
+The BeatGuide home screen includes daily music goals, a weekly activity strip, levels and milestone badges. The studio keeps a compact progress bar so you can return home or check goals without losing the project.
+
+| Daily goal | Completion | XP |
+| --- | --- | --- |
+| Shape your sound | Create or edit notes, arrange music, change an instrument or change tempo in a nonempty project | 50 |
+| Find your groove | Listen to a nonempty, unmuted project for 30 seconds while the studio tab is visible | 25 |
+| Finish a track | Successfully render and start downloading a nonempty WAV | 75 |
+| Daily bonus | Complete all three goals | 25 |
+
+Each goal rewards once per local calendar day. Every 250 XP earns a level. Completing any goal starts or extends a daily streak. Missing a day resets the current streak, while lifetime XP and the best streak remain. There are no purchases, cash rewards or paid model calls.
+
+Progress is saved in this browser on this device, separately from project backups. It is not synced to an account. Clearing website data removes it. If browser storage is unavailable, the interface reports that progress is only kept for the current session. The date comes from the device clock; this personal progress system is not designed as a competitive leaderboard or an anti-cheat service.
+
+Focused reward checks: `npm test -- src/progress/`.
+
 ## Scope and testing
 
 This is a first prototype for feedback, not a production service or a guarantee of full iPad compatibility. Desktop browser checks do not replace testing Safari on an actual iPad. Test touch editing, microphone permissions and downloads on your device. Audio starts after a user gesture.
