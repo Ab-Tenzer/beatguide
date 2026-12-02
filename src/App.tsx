@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { FeedbackButton } from './components/FeedbackButton';
 import { useConfig } from './config';
 import { getRegion, useStore } from './store';
 import { clamp } from './music';
@@ -226,6 +227,7 @@ export function App() {
   return (
     <div className="app">
       <Toolbar />
+      {browserOnly && <FeedbackButton />}
       <div className="main">
         {s.libraryOpen && <Library />}
         <div className="center">
