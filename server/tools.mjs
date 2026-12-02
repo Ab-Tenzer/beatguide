@@ -673,7 +673,7 @@ tool('restore_at', 'Go back to how the song was at a moment: replaces the song (
 
 // ---- drummer
 
-const DrumStyleArg = z.enum(['rock', 'pop', 'funk', 'boom-bap', 'trap', 'lo-fi', 'house', 'bossa', 'ballad', 'shuffle']);
+const DrumStyleArg = z.enum(['rock', 'pop', 'funk', 'boom-bap', 'trap', 'jersey-club', 'lo-fi', 'house', 'bossa', 'ballad', 'shuffle']);
 
 tool('add_drummer', 'A human-like drum part, generated (not by you: a fast, repeatable drummer): a style, complexity 0..1 (bare groove → every variation), loudness 0..1, swing 0..1, fills ("end_of_section" default, "every_4" bars, "none") and a seed. It follows the song: simpler in verses, fuller in choruses, with fills before each new section and a crash after. For one section (section_id), a range (from_bar…to_bar) or the whole song. Uses the drum track (or creates one with a kit for the style). For alternatives use regenerate_drummer with as_take.', {
   track_id: z.string().optional(),

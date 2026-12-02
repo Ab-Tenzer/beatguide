@@ -96,6 +96,7 @@ export function Welcome() {
       onHum={go('hum', () => humAnIdea())}
       onImport={go('file', () => openAnyFile())}
       onTemplates={() => useOverlays.setState({ templates: true })}
+      onTemplate={(id) => { void go(`template:${id}`, () => openTemplate(id))(); }}
     />
   );
   return (

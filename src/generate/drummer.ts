@@ -6,7 +6,7 @@
 import type { Note, SectionKind } from '../types';
 import { BEATS_PER_BAR } from '../music';
 
-export const DRUM_STYLES = ['rock', 'pop', 'funk', 'boom-bap', 'trap', 'lo-fi', 'house', 'bossa', 'ballad', 'shuffle'] as const;
+export const DRUM_STYLES = ['rock', 'pop', 'funk', 'boom-bap', 'trap', 'jersey-club', 'lo-fi', 'house', 'bossa', 'ballad', 'shuffle'] as const;
 export type DrumStyle = (typeof DRUM_STYLES)[number];
 export type Fills = 'none' | 'end_of_section' | 'every_4';
 
@@ -124,6 +124,20 @@ const STYLES: Record<DrumStyle, StyleDef> = {
       { pitch: CLAP, steps: '........x.......', vel: 1 },
       { pitch: HH, steps: 'xxxxxxxxxxxxxxxx', vel: 0.55 },
       { pitch: OH, steps: '...............4', vel: 0.6, extra: true },
+    ],
+  },
+  'jersey-club': {
+    bpm: 135,
+    // Keep the five-hit kick bounce through section endings; complexity adds percussion around it.
+    fill: 'none',
+    swingOn: 16,
+    lines: [
+      { pitch: K, steps: 'x...x...x..x..x.', vel: 1 },
+      { pitch: CLAP, steps: '....x.......x...', vel: 0.85 },
+      { pitch: HH, steps: 'x.x.x.x.x.x.x.x.', vel: 0.5 },
+      { pitch: RIM, steps: '......g.......g.', vel: 0.3, extra: true },
+      { pitch: HH, steps: '.......4.....4..', vel: 0.38, extra: true },
+      { pitch: OH, steps: '......4...3.....', vel: 0.55, extra: true },
     ],
   },
   'lo-fi': {

@@ -72,6 +72,22 @@
 .bg-section-heading h2 { font-size: 21px; letter-spacing: -.6px; font-weight: 570; margin-top: 6px; }
 .bg-text-button { color: #c6d9ad; text-decoration: underline; text-decoration-color: #c6d9ad40; text-underline-offset: 5px; font-size: 14px; min-height: 44px; padding: 8px 0 8px 8px; white-space: nowrap; }
 .bg-text-button:hover { color: var(--bg-lime); }
+.bg-style-section { margin-bottom: 30px; }
+.bg-style-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.bg-style-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; text-align: left; border: 1px solid #d7fb792b; border-radius: 13px; background: #1d2519; transition: background .18s ease,border-color .18s ease; }
+.bg-style-card:hover:not(:disabled) { background: #273220; border-color: #d7fb7966; }
+.bg-style-jersey-club { background: #221e2b; border-color: #b9a6dd38; }
+.bg-style-jersey-club:hover:not(:disabled) { background: #302739; border-color: #b9a6dd80; }
+.bg-style-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; color: #e4efd3; }
+.bg-style-heading strong { font-size: 18px; font-weight: 620; }
+.bg-style-heading > span { font-size: 12px; color: #b6c5a4; background: #ffffff08; border-radius: 6px; padding: 3px 7px; }
+.bg-style-description { color: #b5beab; font-size: 14px; line-height: 1.55; }
+.bg-style-action { display: flex; align-items: center; gap: 7px; margin-top: auto; color: var(--bg-lime); font-size: 14px; font-weight: 600; }
+.bg-style-jersey-club .bg-style-heading { color: #e2d5f1; }
+.bg-style-jersey-club .bg-style-description { color: #c0b4ce; }
+.bg-style-jersey-club .bg-style-action { color: #d1b6f2; }
+.bg-home .bg-style-hint { color: #9da891; font-size: 13px; line-height: 1.55; margin-top: 12px; }
+@media (max-width:560px) { .bg-style-grid { grid-template-columns: 1fr; gap: 11px; }.bg-style-card { padding: 20px; } }
 .bg-starter-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .bg-starter { display: flex; flex-direction: column; align-items: stretch; text-align: left; border: 1px solid #ffffff10; border-radius: 13px; padding: 18px; background: #1b2018; transition: transform .18s ease,border-color .18s ease,background .18s ease; overflow: hidden; }
 .bg-starter:hover:not(:disabled) { transform: translateY(-4px); border-color: #d7fb7950; background: #242d1d; }
