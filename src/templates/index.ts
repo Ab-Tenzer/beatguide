@@ -1,4 +1,4 @@
-// Eight small starting songs, each explained by annotations (so "teach me" is also the tutorial).
+// Small starting songs, each explained by annotations (so "teach me" is also the tutorial).
 // Plans only: applied with the same commands the AI uses.
 import { progression, type NoteSpec, type SongPlan } from '../generate/plan';
 
@@ -70,14 +70,56 @@ const trap: SongPlan = {
   bpm: 140,
   key: 'Cm',
   tracks: [
-    { name: '808 kit', instrument: 'kit-808', kind: 'drums', parts: [{ type: 'drums', start_bar: 1, bars: 8, pattern: { kick: 'x------x--x-----', clap: '--------X-------', hihat: 'xxxxxxxxxxxxx-x-', openhat: '-------------x--' } }] },
-    { name: '808 bass', instrument: 'sub-bass', parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep([['C2', 0, 1.5], ['C2', 1.75, 0.75], ['Eb2', 2.5, 1.5]] as [string, number, number][], 8).map(([p, s, d], i) => ({ pitch: p, start: Math.floor(i / 3) * 4 + s, duration: d })) }] },
-    { name: 'Bells', instrument: 'crystal-bells', volume: 0.55, reverb: 0.4, parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['i', 'bVI', 'bIII', 'bVII'], 'Cm'), 2), style: 'arpeggio', octave: 4, velocity: 0.5 }] },
+    { name: '808 kit', instrument: 'kit-808', kind: 'drums', volume: 0.75, parts: [{ type: 'drums', start_bar: 1, bars: 8, pattern: { kick: 'x------x--x-----', clap: '--------X-------', hihat: 'xxxxxxxxxxxxx-x-', openhat: '-------------x--' } }] },
+    { name: '808 bass', instrument: 'sub-bass', volume: 0.6, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep([['C2', 0, 1.5], ['C2', 1.75, 0.75], ['Eb2', 2.5, 1.5]] as [string, number, number][], 8).map(([p, s, d], i) => ({ pitch: p, start: Math.floor(i / 3) * 4 + s, duration: d })) }] },
+    { name: 'Bells', instrument: 'crystal-bells', volume: 0.45, reverb: 0.4, parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['i', 'bVI', 'bIII', 'bVII'], 'Cm'), 2), style: 'arpeggio', octave: 4, velocity: 0.5 }] },
   ],
   sections: [{ name: 'Hook', kind: 'chorus', start_bar: 1, length_bars: 8 }],
   notes: [
     { on: { track: 0 }, text: 'Half-time feel: the clap only on beat 3 makes 140 BPM feel like 70. The **rolling hi-hats** carry the speed.' },
     { on: { track: 1 }, text: 'The 808 follows the kick: bass and kick hit together so the low end sounds like one instrument.' },
+  ],
+  loop: [1, 9],
+};
+
+const jerseyRoots = rep(['F1', 'Db2', 'Ab1', 'Eb2'], 2);
+const jerseyChords = rep([
+  ['F3', 'Ab3', 'C4'],
+  ['Db3', 'F3', 'Ab3'],
+  ['Ab3', 'C4', 'Eb4'],
+  ['Eb3', 'G3', 'Bb3'],
+], 2);
+const jerseyBounce = [0, 1, 2, 2.75, 3.5];
+
+const jerseyClub: SongPlan = {
+  id: 'jersey-club',
+  name: 'Jersey Club bounce',
+  bpm: 135,
+  key: 'Fm',
+  tracks: [
+    { name: 'Club drums', instrument: 'kit-808', kind: 'drums', volume: 0.85, parts: [
+      { type: 'drums', start_bar: 1, bars: 4, name: 'Bounce', pattern: { kick: 'x---x---x--x--x-', clap: '----X-------X---', hihat: 'x-x-x-x-x-x-x-x-', rim: '------o-------o-' } },
+      { type: 'drums', start_bar: 5, bars: 4, name: 'Hook bounce', pattern: { kick: 'x---x---x--x--x-', clap: '----X------oX---', hihat: 'x-x-x-xxx-x-x-xx', openhat: '------x---x-----' } },
+    ] },
+    { name: 'Pulse bass', instrument: 'sub-bass', volume: 0.65, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: jerseyRoots.flatMap((pitch, bar) => jerseyBounce.map((start, hit) => ({
+      pitch, start: bar * 4 + start, duration: hit < 3 ? 0.4 : 0.3, velocity: hit === 0 ? 0.85 : 0.7,
+    }))) }] },
+    { name: 'Chopped keys', instrument: 'velvet-keys', volume: 0.4, reverb: 0.12, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: jerseyChords.flatMap((chord, bar) => [0.5, 1.5, 2.5, 3.25].flatMap((start, hit) => chord.map((pitch) => ({
+      pitch, start: bar * 4 + start, duration: 0.18, velocity: hit % 2 ? 0.48 : 0.55,
+    })))) }] },
+    { name: 'Pluck hook', instrument: 'pluck', volume: 0.42, reverb: 0.18, parts: [{ type: 'notes', start_bar: 5, length_bars: 4, notes: [
+      ...mel(1, [['F4', 0.5, 0.25], ['Ab4', 1.25, 0.2], ['C5', 1.75, 0.2], ['Ab4', 2.5, 0.25], ['F4', 3.25, 0.15], ['F4', 3.5, 0.15], ['F4', 4.5, 0.25], ['Ab4', 5.25, 0.2], ['C5', 5.75, 0.2], ['Eb5', 6.5, 0.25], ['C5', 7.25, 0.15], ['Ab4', 7.5, 0.25]]),
+      ...mel(3, [['C5', 0.5, 0.25], ['Eb5', 1.25, 0.2], ['Ab4', 1.75, 0.2], ['C5', 2.5, 0.25], ['Eb5', 3.25, 0.15], ['C5', 3.5, 0.15], ['G4', 4.5, 0.25], ['Bb4', 5.25, 0.2], ['Eb5', 5.75, 0.2], ['Bb4', 6.5, 0.25], ['G4', 7.25, 0.15], ['F4', 7.5, 0.25]]),
+    ] }] },
+  ],
+  sections: [
+    { name: 'Bounce', kind: 'verse', start_bar: 1, length_bars: 4 },
+    { name: 'Hook', kind: 'chorus', start_bar: 5, length_bars: 4 },
+  ],
+  notes: [
+    { on: { track: 0 }, text: 'This **Jersey Club-inspired** groove uses five kick hits per bar: three on the beat, then two between beats. Keep that bounce while changing the percussion.' },
+    { on: { track: 2 }, text: 'Short electric-piano notes make a **chopped rhythm** using the built-in synth. Edit the notes to change the harmony; no vocal samples are needed.' },
+    { on: { section: 1 }, text: 'The original **pluck hook** enters after four bars. Short repeated notes and a few extra hats lift the second half while the kick pattern stays steady.' },
   ],
   loop: [1, 9],
 };
@@ -188,6 +230,7 @@ export const TEMPLATES: Template[] = [
   { id: 'lofi', emoji: '☕', plan: lofi },
   { id: 'ballad', emoji: '🎹', plan: ballad },
   { id: 'trap', emoji: '🔥', plan: trap },
+  { id: 'jersey-club', emoji: '⚡', plan: jerseyClub },
   { id: 'house', emoji: '🪩', plan: house },
   { id: 'rock', emoji: '🎸', plan: rock },
   { id: 'bossa', emoji: '🌴', plan: bossa },

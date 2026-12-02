@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { FeedbackButton } from './FeedbackButton';
 import { ProgressPanel } from './ProgressPanel';
+import { TEMPLATES } from '../templates';
 import './premium.css';
 
 export interface PremiumHomeProps {
@@ -13,6 +14,7 @@ export interface PremiumHomeProps {
   onHum: () => void;
   onImport: () => void;
   onTemplates: () => void;
+  onTemplate: (id: string) => void;
 }
 
 function Icon({ name, size = 22 }: { name: 'home' | 'studio' | 'grid' | 'spark' | 'mic' | 'plus' | 'folder' | 'music' | 'award'; size?: number }) {
@@ -73,8 +75,9 @@ function RhythmArt({ type }: { type: 'beat' | 'voice' | 'blank' }) {
   return <div className="bg-mini-art bg-key-art" aria-hidden="true">{Array.from({length:8},(_,i)=><span key={i}>{![2,6].includes(i)&&<i/>}</span>)}</div>;
 }
 
-export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurprise,onBlank,onHum,onImport,onTemplates}:PremiumHomeProps) {
+export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurprise,onBlank,onHum,onImport,onTemplates,onTemplate}:PremiumHomeProps) {
   const locked = busy !== null;
+  const featured = TEMPLATES.filter((template) => template.id === 'trap' || template.id === 'jersey-club');
   return <div className="bg-home" id="bg-home">
     <aside className="bg-sidebar" aria-label="BeatGuide navigation">
       <a className="bg-brand" href="#bg-start" aria-label="BeatGuide home"><BrandMark/><span>BeatGuide<span className="bg-brand-dot">.</span></span></a>
@@ -100,6 +103,17 @@ export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurpr
           </section>
           <section className="bg-project" aria-label={hasSavedProject?'Continue your project':'Explore your studio'}>
             <div className="bg-project-icon"><Icon name="music" size={25}/></div><div className="bg-project-copy"><span>{hasSavedProject?'PICK UP WHERE YOU LEFT OFF':'YOUR STUDIO IS READY'}</span><h2 title={projectName}>{projectName || 'Your first track'}</h2><p>{hasSavedProject?'Your latest project, saved on this browser.':'Explore a starter track, then make it your own.'}</p></div><button className="bg-button bg-button-secondary" disabled={locked} onClick={onContinue}>{hasSavedProject?'Continue session':'Open studio'}</button>
+          </section>
+          <section className="bg-style-section" aria-labelledby="bg-style-title">
+            <div className="bg-section-heading"><div><p className="bg-eyebrow">CHOOSE YOUR GROOVE</p><h2 id="bg-style-title">Start with your sound.</h2></div></div>
+            <div className="bg-style-grid">
+              {featured.map((template) => <button key={template.id} className={`bg-style-card bg-style-${template.id}`} disabled={locked} onClick={() => onTemplate(template.id)} aria-label={`Start ${template.plan.name} template`}>
+                <span className="bg-style-heading"><strong>{template.plan.name}</strong><span>{template.plan.bpm} BPM</span></span>
+                <span className="bg-style-description">{template.id === 'trap' ? 'Deep 808s, rolling hats and dark bells.' : 'Bouncing kicks, chopped keys and a bright hook.'}</span>
+                <span className="bg-style-action"><Icon name="music" size={17}/>{busy === `template:${template.id}` ? 'Opening your starter…' : 'Open starter'}</span>
+              </button>)}
+            </div>
+            <p className="bg-style-hint">Editable 8-bar songs. Save a project backup to keep your current song.</p>
           </section>
           <section className="bg-start-section" aria-labelledby="bg-start-title"><div className="bg-section-heading"><div><p className="bg-eyebrow">FOLLOW THE IDEA</p><h2 id="bg-start-title">What’s your starting point?</h2></div><button className="bg-text-button" disabled={locked} onClick={onTemplates}>Browse templates</button></div>
             <div className="bg-starter-grid">

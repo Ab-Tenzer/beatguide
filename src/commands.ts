@@ -1614,7 +1614,7 @@ export const commands: Record<string, (args: P) => unknown> = {
     let track = track_id ? requireTrack(p, track_id) : p.tracks.find((t) => t.kind === 'drums');
     if (track && track.kind !== 'drums') throw new Error('The drummer plays on a drum track');
     if (!track) {
-      track = makeTrack(p, 'drums', opts.style === 'trap' ? 'kit-808' : opts.style === 'lo-fi' || opts.style === 'boom-bap' ? 'kit-lofi' : 'kit-studio', 'Drummer');
+      track = makeTrack(p, 'drums', opts.style === 'trap' || opts.style === 'jersey-club' ? 'kit-808' : opts.style === 'lo-fi' || opts.style === 'boom-bap' ? 'kit-lofi' : 'kit-studio', 'Drummer');
       const tr = track;
       st().commit((d) => void d.tracks.push(tr));
     }
