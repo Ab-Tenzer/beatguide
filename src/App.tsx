@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { FeedbackButton } from './components/FeedbackButton';
 import { useConfig } from './config';
 import { getRegion, useStore } from './store';
 import { clamp } from './music';
@@ -324,6 +325,11 @@ export function App() {
         {!browserOnly && s.aiOpen && <AIPanel />}
       </div>
       {s.keyboardOpen && <MusicalTyping />}
+      {browserOnly && s.audioReady && (
+        <footer className="beatguide-feedback-footer" aria-label="Feedback">
+          <FeedbackButton variant="studio" />
+        </footer>
+      )}
       <SoundFontDialog />
       <RecoveryBanner />
       <DawReportDialog />
