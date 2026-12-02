@@ -227,7 +227,6 @@ export function App() {
   return (
     <div className="app">
       <Toolbar />
-      {browserOnly && <FeedbackButton />}
       <div className="main">
         {s.libraryOpen && <Library />}
         <div className="center">
@@ -326,6 +325,11 @@ export function App() {
         {!browserOnly && s.aiOpen && <AIPanel />}
       </div>
       {s.keyboardOpen && <MusicalTyping />}
+      {browserOnly && s.audioReady && (
+        <footer className="beatguide-feedback-footer" aria-label="Feedback">
+          <FeedbackButton variant="studio" />
+        </footer>
+      )}
       <SoundFontDialog />
       <RecoveryBanner />
       <DawReportDialog />

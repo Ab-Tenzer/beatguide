@@ -13,6 +13,7 @@ import { runCommand } from '../commands';
 import { useConfig } from '../config';
 import { TOUR_STEPS } from '../tour';
 import * as I from './Icons';
+import { FeedbackButton } from './FeedbackButton';
 
 export const useOverlays = create<{ templates: boolean; shortcuts: boolean; exportPlatforms: boolean }>(() => ({ templates: false, shortcuts: false, exportPlatforms: false }));
 
@@ -131,6 +132,7 @@ export function Welcome() {
             <a href="https://github.com/iltempe/openband" target="_blank" rel="noreferrer">Built on OpenBand · MIT licence</a>
           </div>
         )}
+        {browserOnly && <FeedbackButton />}
       </div>
     </div>
   );
