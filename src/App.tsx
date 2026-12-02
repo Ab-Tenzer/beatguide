@@ -45,6 +45,12 @@ import { About } from './components/About';
 import { ExportPlatformsDialog, PilotPanel } from './components/Pilot';
 import { isRecordingTake, jumpToFlub, markFlub } from './flubLive';
 import { acceptGhost, dismissGhosts, ghostsShown, nextGhost } from './ghost';
+import { StudioProgressBar } from './components/ProgressPanel';
+import { useMusicProgress } from './progress/integration';
+import { engine } from './audio/engine';
+import { stopRecording } from './input';
+import { endTour } from './firstRun';
+import './components/studio-premium.css';
 
 function useShortcuts() {
   useEffect(() => {
@@ -53,6 +59,7 @@ function useShortcuts() {
       const el = e.target as HTMLElement;
       if ((el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return;
       const s = useStore.getState();
+      if (!s.audioReady || el.closest('[data-beatguide-rewards]')) return;
       const key = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
 
@@ -217,6 +224,7 @@ function useFileDrop() {
 export function App() {
   const browserOnly = useConfig((c) => c.browserOnly);
   const pluginsOn = useConfig((c) => c.features.plugins);
+  useMusicProgress(browserOnly);
   useShortcuts();
   useFileDrop();
   const s = useStore();
@@ -225,7 +233,14 @@ export function App() {
   const t = useT();
 
   return (
-    <div className="app">
+    <div className={`app${browserOnly ? 'beatguide-studio' : ''}`}>
+      <div className="studio-workspace" {...(browserOnly && !s.audioReady ? { inert: '' } : {})} aria-hidden={browserOnly && !s.audioReady ? true : undefined}>
+      {browserOnly && s.audioReady && <StudioProgressBar onHome={() => {
+        if (s.isRecording) stopRecording();
+        engine.stop();
+        endTour();
+        s.set({ isPlaying: false, audioReady: false });
+      }} />}
       <Toolbar />
       <div className="main">
         {s.libraryOpen && <Library />}
@@ -330,6 +345,7 @@ export function App() {
           <FeedbackButton variant="studio" />
         </footer>
       )}
+      </div>
       <SoundFontDialog />
       <RecoveryBanner />
       <DawReportDialog />

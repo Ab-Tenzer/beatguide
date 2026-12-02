@@ -5,6 +5,9 @@ import { useStore } from '../store';
 import { useT } from '../i18n';
 import { commands } from '../commands';
 import { WAV_RATES } from '../audio/render';
+import { getConfig } from '../config';
+import { hasMusic } from '../progress/activity';
+import { recordProgress } from '../progress/store';
 
 const KEY = 'openband.wavFormat';
 interface Choice {
@@ -38,9 +41,11 @@ export function WavExport() {
     }
     setBusy(true);
     const s = useStore.getState();
+    const rewardEligible = getConfig().browserOnly && hasMusic(s.project, true);
     s.notify(t('menu.rendering'));
     try {
       await commands.export_wav(c);
+      if (rewardEligible) recordProgress('export');
       s.notify(t('menu.wavDone'));
       close();
     } catch (e) {

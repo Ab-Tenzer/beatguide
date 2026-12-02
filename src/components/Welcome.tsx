@@ -14,6 +14,7 @@ import { useConfig } from '../config';
 import { TOUR_STEPS } from '../tour';
 import * as I from './Icons';
 import { FeedbackButton } from './FeedbackButton';
+import { PremiumHome } from './PremiumHome';
 
 export const useOverlays = create<{ templates: boolean; shortcuts: boolean; exportPlatforms: boolean }>(() => ({ templates: false, shortcuts: false, exportPlatforms: false }));
 
@@ -84,6 +85,19 @@ export function Welcome() {
       : { id: 'ai', emoji: '🤖', title: 'wel.ai', sub: 'wel.aiSub', run: async () => set({ aiOpen: true }) },
     { id: 'file', emoji: '📂', title: 'wel.file', sub: 'wel.fileSub', run: () => openAnyFile() },
   ];
+  if (browserOnly) return (
+    <PremiumHome
+      projectName={name}
+      hasSavedProject={hadSave || useStore.getState().project.regions.length > 0}
+      busy={busy}
+      onContinue={go('enter', async () => undefined)}
+      onSurprise={go('surprise', () => surpriseMe())}
+      onBlank={go('blank', () => runCommand('new_project', { name: 'My next track', bpm: 100 }, 'ui'))}
+      onHum={go('hum', () => humAnIdea())}
+      onImport={go('file', () => openAnyFile())}
+      onTemplates={() => useOverlays.setState({ templates: true })}
+    />
+  );
   return (
     <div className="splash welcome">
       <div className="splash-glow" />

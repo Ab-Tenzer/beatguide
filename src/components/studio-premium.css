@@ -1,0 +1,49 @@
+html[data-studio='beatguide'] {
+  --bg: #101210;
+  --panel: #181b18;
+  --panel-2: #1e231e;
+  --panel-3: #272e27;
+  --panel-4: #344034;
+  --text: #f4f5eb;
+  --muted: #b5bdb2;
+  --dim: #9fa998;
+  --accent: #d7fb79;
+  --accent-2: #c7b8ef;
+  --play: #d7fb79;
+  --line: rgba(235, 245, 222, .08);
+  --line-2: rgba(235, 245, 222, .14);
+  --grad: linear-gradient(130deg, #d7fb79, #b5cf8a);
+}
+.beatguide-studio { height: 100dvh; background: var(--bg); }
+.studio-workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.beatguide-studio .toolbar {
+  background: #191d19;
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: none;
+  gap: 12px;
+}
+.beatguide-studio .lcd { background: #101510; border-color: #3d4937; }
+.beatguide-studio .project-name { font-size: 15px; }
+.beatguide-studio .dock { border-top: 1px solid #3a4433; }
+.beatguide-studio .dock-tabs { background: #191e19; }
+.beatguide-studio .dock-tabs button { min-height: 44px; font-size: 14px; }
+.beatguide-studio .dock-tabs button.on { color: #e0f99d; border-bottom-color: #d7fb79; }
+.beatguide-studio .beatguide-export { background: #d7fb79; color: #18210e; border-color: #d7fb79; font-weight: 700; }
+.beatguide-studio .btn.primary { background: #d7fb79; color: #18210e; }
+.beatguide-studio .beatguide-feedback-footer { background: #151a15; font-size: 14px; }
+.beatguide-studio .beatguide-feedback-link { background: #252e22; color: #f4f5eb; border-color: #667659; }
+.beatguide-studio button:focus-visible,
+.beatguide-studio a:focus-visible { outline: 2px solid #d7fb79; outline-offset: 3px; }
+.beatguide-studio .toast { border: 1px solid #6c8057; background: #222d1c; color: #f4f5eb; font-size: 15px; }
+@media (max-width: 1100px) {
+  .beatguide-studio .toolbar { display: flex; overflow-x: auto; min-height: 64px; }
+  .beatguide-studio .toolbar > * { flex-shrink: 0; }
+  .beatguide-studio .toolbar .tb-group { flex-shrink: 0; }
+}
+@media (max-width: 600px) {
+  .beatguide-studio .beatguide-feedback-footer { padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .beatguide-studio .beatguide-feedback--studio > span { font-size: 12px; max-width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beatguide-studio *, .beatguide-studio *::before, .beatguide-studio *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
