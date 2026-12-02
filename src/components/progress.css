@@ -98,3 +98,9 @@
 }
 @media (max-width: 350px) { .bgp-bar-day-label { display: none; } .bgp-panel { padding: 17px; } .bgp-week { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .bgp-xp-track > span, .bgp-studio-cta { transition: none; } }
+
+/* A finite creative goal, with automatic rest days and no urgency messages. */
+.bgp-streak-title .bgp-streak-label { color: #bccba7; letter-spacing: .12em; font-size: 10px; margin: 0 0 4px; }
+.bgp-weekly-goal { margin-top: 18px; padding-bottom: 5px; }.bgp-weekly-goal > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 10px; }.bgp-weekly-goal strong { font-size: 14px; font-weight: 550; }.bgp-weekly-goal > div > span { font-size: 12px; color: #b9cba6; }.bgp-weekly-track { height: 5px; background: #ffffff0b; border-radius: 10px; overflow: hidden; margin-top: 10px; }.bgp-weekly-track > span { display: block; height: 100%; border-radius: inherit; background: #c7b8ef; }.bgp-weekly-goal > p { color: #a6b19e; font-size: 13px; margin-top: 9px; line-height: 1.5; }
+.bgp-daily-win { display: flex; align-items: start; gap: 10px; padding: 14px; margin-top: 18px; border-radius: 12px; background: #d7fb790b; border: 1px solid #d7fb7933; }.bgp-daily-win > svg { flex: none; color: #d7fb79; }.bgp-daily-win strong { display: block; color: #d9e9c1; font-size: 14px; font-weight: 600; line-height: 1.5; }.bgp-daily-win p { font-size: 13px; color: #b5c2a8; line-height: 1.5; margin-top: 4px; }
+.bgp-rest-policy { margin-top: 14px; border-top: 1px solid #ffffff10; padding-top: 4px; }.bgp-rest-policy summary { font-size: 13px; color: #bbc9ac; min-height: 44px; padding: 12px 0; cursor: pointer; }.bgp-rest-policy p { font-size: 13px; line-height: 1.65; color: #b1bda5; margin-bottom: 12px; }.bgp-dialog-settings { display: flex; justify-content: center; }

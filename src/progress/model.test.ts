@@ -42,13 +42,26 @@ describe('music rewards', () => {
     expect(view(data, at(2026, 12, 3))).toMatchObject({ xp: 100, streak: 2, bestStreak: 2 });
   });
 
-  it('keeps yesterday’s streak until a full day is missed and retains the best streak', () => {
+  it('allows two automatic rest days without adding XP or fake creative days', () => {
     let data = earn(emptyProgress(), 'practice', at(2026, 12, 1));
     data = earn(data, 'create', at(2026, 12, 2));
-    expect(view(data, at(2026, 12, 3))).toMatchObject({ streak: 2, bestStreak: 2, activeToday: false });
-    expect(view(data, at(2026, 12, 4))).toMatchObject({ streak: 0, bestStreak: 2, xp: 75 });
-    data = earn(data, 'export', at(2026, 12, 4));
-    expect(view(data, at(2026, 12, 4))).toMatchObject({ streak: 1, bestStreak: 2, xp: 150 });
+    expect(view(data, at(2026, 12, 4))).toMatchObject({ streak: 2, bestStreak: 2, xp: 75, activeToday: false });
+    expect(view(data, at(2026, 12, 5))).toMatchObject({ streak: 2, bestStreak: 2, xp: 75 });
+    data = earn(data, 'export', at(2026, 12, 5));
+    expect(view(data, at(2026, 12, 5))).toMatchObject({ streak: 3, bestStreak: 3, xp: 150, weeklyDays: 3 });
+    expect(view(data, at(2026, 12, 5)).week.filter((day) => day.complete)).toHaveLength(3);
+    expect(view(parseProgress(JSON.stringify(data)), at(2026, 12, 7)).streak).toBe(3);
+  });
+
+  it('starts a fresh streak after a longer break, retaining all XP and earned milestones', () => {
+    let data = emptyProgress();
+    for (let day = 1; day <= 3; day++) data = earn(data, 'create', at(2026, 12, day));
+    const before = view(data, at(2026, 12, 3));
+    const rested = view(data, at(2026, 12, 7));
+    expect(rested).toMatchObject({ streak: 0, bestStreak: 3, xp: 150 });
+    expect(rested.badges).toEqual(before.badges);
+    data = earn(data, 'practice', at(2026, 12, 7));
+    expect(view(data, at(2026, 12, 7))).toMatchObject({ streak: 1, bestStreak: 3, xp: 175 });
   });
 
   it('does not re-award quests or bonuses after the clock rolls back, including after reload', () => {

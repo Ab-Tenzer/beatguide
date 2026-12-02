@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useConfig } from './config';
 import { getRegion, useStore } from './store';
@@ -51,6 +51,9 @@ import { engine } from './audio/engine';
 import { stopRecording } from './input';
 import { endTour } from './firstRun';
 import './components/studio-premium.css';
+import { useStudioPreferences } from './studio/preferences';
+import { StudioNavigator } from './components/StudioDesign';
+import { CreativeCoach } from './components/CreativeCoach';
 
 function useShortcuts() {
   useEffect(() => {
@@ -59,7 +62,7 @@ function useShortcuts() {
       const el = e.target as HTMLElement;
       if ((el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return;
       const s = useStore.getState();
-      if (!s.audioReady || el.closest('[data-beatguide-rewards]')) return;
+      if (!s.audioReady || el.closest('[data-beatguide-rewards], [data-beatguide-controls], [data-beatguide-coach]')) return;
       const key = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
 
@@ -224,6 +227,12 @@ function useFileDrop() {
 export function App() {
   const browserOnly = useConfig((c) => c.browserOnly);
   const pluginsOn = useConfig((c) => c.features.plugins);
+  const look = useStudioPreferences((p) => p.look);
+  const [coachOpen, setCoachOpen] = useState(false);
+  useEffect(() => {
+    if (browserOnly) document.documentElement.dataset.beatguideLook = look;
+    else delete document.documentElement.dataset.beatguideLook;
+  }, [browserOnly, look]);
   useMusicProgress(browserOnly);
   useShortcuts();
   useFileDrop();
@@ -233,15 +242,17 @@ export function App() {
   const t = useT();
 
   return (
-    <div className={`app${browserOnly ? 'beatguide-studio' : ''}`}>
+    <div className={`app${browserOnly ? ' beatguide-studio' : ''}`}>
       <div className="studio-workspace" {...(browserOnly && !s.audioReady ? { inert: '' } : {})} aria-hidden={browserOnly && !s.audioReady ? true : undefined}>
       {browserOnly && s.audioReady && <StudioProgressBar onHome={() => {
         if (s.isRecording) stopRecording();
         engine.stop();
         endTour();
+        setCoachOpen(false);
         s.set({ isPlaying: false, audioReady: false });
       }} />}
       <Toolbar />
+      {browserOnly && s.audioReady && <StudioNavigator coachOpen={coachOpen} onCoach={() => setCoachOpen((open) => !open)}/>}
       <div className="main">
         {s.libraryOpen && <Library />}
         <div className="center">
@@ -337,6 +348,7 @@ export function App() {
             </div>
           )}
         </div>
+        {browserOnly && s.audioReady && coachOpen && <aside id="beatguide-coach-container" className="bgd-coach-container" aria-label="Optional track feedback"><CreativeCoach onClose={() => setCoachOpen(false)}/></aside>}
         {!browserOnly && s.aiOpen && <AIPanel />}
       </div>
       {s.keyboardOpen && <MusicalTyping />}

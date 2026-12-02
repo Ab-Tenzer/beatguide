@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react';
 import { FeedbackButton } from './FeedbackButton';
 import { ProgressPanel } from './ProgressPanel';
 import { TEMPLATES } from '../templates';
+import { DesignSwitch, ProgressVisibility } from './StudioDesign';
+import { useStudioPreferences } from '../studio/preferences';
 import './premium.css';
 
 export interface PremiumHomeProps {
@@ -12,6 +14,7 @@ export interface PremiumHomeProps {
   onSurprise: () => void;
   onBlank: () => void;
   onHum: () => void;
+  onMix?: () => void;
   onImport: () => void;
   onTemplates: () => void;
   onTemplate: (id: string) => void;
@@ -77,8 +80,9 @@ function RhythmArt({ type }: { type: 'beat' | 'voice' | 'blank' }) {
 
 export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurprise,onBlank,onHum,onImport,onTemplates,onTemplate}:PremiumHomeProps) {
   const locked = busy !== null;
+  const showProgress = useStudioPreferences((s) => s.showProgress);
   const featured = TEMPLATES.filter((template) => template.id === 'trap' || template.id === 'jersey-club');
-  return <div className="bg-home" id="bg-home">
+  return <div className={`bg-home${showProgress ? '' : ' bg-home-hide-progress'}`} id="bg-home">
     <aside className="bg-sidebar" aria-label="BeatGuide navigation">
       <a className="bg-brand" href="#bg-start" aria-label="BeatGuide home"><BrandMark/><span>BeatGuide<span className="bg-brand-dot">.</span></span></a>
       <span className="bg-sidebar-label">YOUR SPACE</span>
@@ -86,19 +90,21 @@ export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurpr
         <a className="bg-nav-item is-active" href="#bg-start" aria-current="page"><Icon name="home"/>Home</a>
         <button className="bg-nav-item" disabled={locked} onClick={onContinue}><Icon name="studio"/>Music studio</button>
         <button className="bg-nav-item" disabled={locked} onClick={onTemplates}><Icon name="grid"/>Starter templates</button>
-        <a className="bg-nav-item" href="#bg-progress"><Icon name="award"/>Your progress</a>
+        {showProgress && <a className="bg-nav-item" href="#bg-progress"><Icon name="award"/>Your progress</a>}
       </nav>
-      <div className="bg-sidebar-bottom"><div className="bg-tiny-wave" aria-hidden="true"><i/><i/><i/><i/><i/></div><p>A little music,<br/>every day.</p><span>Your sound starts here.</span></div>
+      <div className="bg-sidebar-bottom"><div className="bg-tiny-wave" aria-hidden="true"><i/><i/><i/><i/><i/></div><p>A little music,<br/>your way.</p><span>Your sound starts here.</span></div>
     </aside>
     <main className="bg-main" id="bg-start">
       <header className="bg-topbar">
         <div><p className="bg-eyebrow">YOUR CREATIVE SPACE</p><h1>Let’s make something.</h1></div>
+        <DesignSwitch/>
         <button className="bg-button bg-button-subtle" disabled={locked} onClick={onImport}><Icon name="folder" size={18}/><span>Open project</span></button>
       </header>
+      <p className="bgd-home-design-note">Flow gives your ideas room to grow. Tips and feedback are always optional.</p>
       <div className="bg-workspace">
         <div className="bg-create-column">
           <section className="bg-hero" aria-labelledby="bg-hero-title">
-            <div className="bg-hero-copy"><span className="bg-kicker"><span/> MADE FOR YOUR IDEAS</span><h2 id="bg-hero-title">Make a little.<br/><em>Find your sound.</em></h2><p>Turn that rhythm in your head into something you can press play on.</p><button className="bg-button bg-button-primary" disabled={locked} onClick={onSurprise}><Icon name="spark" size={19}/>{busy==='surprise'?'Creating your beat…':'Make a beat'}</button><span className="bg-hero-caption">Start small. Make it yours.</span></div>
+            <div className="bg-hero-copy"><span className="bg-kicker"><span/> MADE FOR YOUR IDEAS</span><h2 id="bg-hero-title">Make it yours.<br/><em>Find your flow.</em></h2><p>Turn that rhythm in your head into something you can press play on.</p><button className="bg-button bg-button-primary" disabled={locked} onClick={onSurprise}><Icon name="spark" size={19}/>{busy==='surprise'?'Creating your beat…':'Make a beat'}</button><span className="bg-hero-caption">Start small. Make it yours.</span></div>
             <RecordArtwork/>
           </section>
           <section className="bg-project" aria-label={hasSavedProject?'Continue your project':'Explore your studio'}>
@@ -122,10 +128,11 @@ export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurpr
               <button className="bg-starter bg-starter-blank" onClick={onBlank} disabled={locked}><RhythmArt type="blank"/><span className="bg-starter-label"><Icon name="plus" size={19}/><strong>Start fresh</strong></span><span className="bg-starter-description">A blank canvas. Your sound.</span></button>
             </div>
           </section>
-          <div className="bg-note"><Icon name="music" size={18}/><p>Every beat counts. Create, listen and finish tracks to grow your streak and unlock badges.</p></div>
+          <div className="bg-note"><Icon name="music" size={18}/><p>Make one thing your own today. A small creative win counts; everything else is optional.</p></div>
         </div>
-        <aside className="bg-progress-column" id="bg-progress" aria-label="Your music progress"><ProgressPanel onOpenStudio={onContinue}/></aside>
+        {showProgress && <aside className="bg-progress-column" id="bg-progress" aria-label="Your music progress"><ProgressPanel onOpenStudio={onContinue}/><ProgressVisibility/></aside>}
       </div>
+      {!showProgress && <ProgressVisibility/>}
       <footer className="bg-footer"><FeedbackButton/><a className="bg-credit" href="https://github.com/iltempe/openband" target="_blank" rel="noopener noreferrer">Built on OpenBand · MIT licence</a></footer>
     </main>
     {busy && <span className="bg-loading-status" role="status">Getting your studio ready…</span>}

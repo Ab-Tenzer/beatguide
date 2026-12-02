@@ -14,7 +14,7 @@ html[data-studio='beatguide'] {
   --line-2: rgba(235, 245, 222, .14);
   --grad: linear-gradient(130deg, #d7fb79, #b5cf8a);
 }
-.beatguide-studio { height: 100dvh; background: var(--bg); }
+.beatguide-studio { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: var(--bg); }
 .studio-workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .beatguide-studio .toolbar {
   background: #191d19;
