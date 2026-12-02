@@ -15,6 +15,8 @@ import { TOUR_STEPS } from '../tour';
 import * as I from './Icons';
 import { FeedbackButton } from './FeedbackButton';
 import { PremiumHome } from './PremiumHome';
+import { StudioHome } from './StudioHome';
+import { useStudioPreferences } from '../studio/preferences';
 
 export const useOverlays = create<{ templates: boolean; shortcuts: boolean; exportPlatforms: boolean }>(() => ({ templates: false, shortcuts: false, exportPlatforms: false }));
 
@@ -57,6 +59,8 @@ function Logo({ size = 64 }: { size?: number }) {
 
 export function Welcome() {
   const browserOnly = useConfig((c) => c.browserOnly);
+  const look = useStudioPreferences((s) => s.look);
+  const Home = look === 'studio' ? StudioHome : PremiumHome;
   const instanceName = useConfig((c) => c.instanceName);
   const name = useStore((s) => s.project.name);
   const set = useStore((s) => s.set);
@@ -70,7 +74,7 @@ export function Welcome() {
     try {
       await enter();
       await action();
-      beginTour();
+      if (!browserOnly) beginTour();
     } catch (e) {
       notify(e);
     } finally {
@@ -86,7 +90,7 @@ export function Welcome() {
     { id: 'file', emoji: '📂', title: 'wel.file', sub: 'wel.fileSub', run: () => openAnyFile() },
   ];
   if (browserOnly) return (
-    <PremiumHome
+    <Home
       projectName={name}
       hasSavedProject={hadSave || useStore.getState().project.regions.length > 0}
       busy={busy}
@@ -94,6 +98,7 @@ export function Welcome() {
       onSurprise={go('surprise', () => surpriseMe())}
       onBlank={go('blank', () => runCommand('new_project', { name: 'My next track', bpm: 100 }, 'ui'))}
       onHum={go('hum', () => humAnIdea())}
+      onMix={go('mix', async () => { useStore.getState().set({ bottom: 'mixer' }); })}
       onImport={go('file', () => openAnyFile())}
       onTemplates={() => useOverlays.setState({ templates: true })}
       onTemplate={(id) => { void go(`template:${id}`, () => openTemplate(id))(); }}
@@ -183,7 +188,7 @@ export function TemplateGallery() {
                   if (!useStore.getState().audioReady) await enter();
                   await openTemplate(tp.id);
                   close();
-                  beginTour();
+                  if (!useConfig.getState().browserOnly) beginTour();
                 } catch (e) {
                   notify(e);
                 } finally {

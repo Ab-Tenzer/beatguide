@@ -15,6 +15,7 @@ export interface ProgressView {
   streak: number;
   bestStreak: number;
   activeToday: boolean;
+  weeklyDays: number;
   storageAvailable: boolean;
   week: { date: string; label: string; complete: boolean; today: boolean }[];
   quests: { id: ProgressAction; title: string; description: string; xp: number; complete: boolean }[];
@@ -23,6 +24,8 @@ export interface ProgressView {
 
 const DAY_MS = 86_400_000;
 const LEVEL_XP = 250;
+/** Two automatic rest days between creative days, with no payment or daily check-in. */
+export const STREAK_REST_DAYS = 2;
 const COMPLETE_DAY = 7;
 const COMPLETE_BONUS = 25;
 const ACTION_BITS: Record<ProgressAction, number> = { create: 1, practice: 2, export: 4 };
@@ -117,14 +120,21 @@ export function buildProgressView(data: ProgressData, now: Date, storageAvailabl
   let run = 0;
   let previous: number | undefined;
   for (const day of days) {
-    run = previous === day - 1 ? run + 1 : 1;
+    run = previous !== undefined && day - previous <= STREAK_REST_DAYS + 1 ? run + 1 : 1;
     bestStreak = Math.max(bestStreak, run);
     previous = day;
   }
-  // Today is still an opportunity: yesterday's streak survives until a full day is missed.
-  let cursor = activeDays.has(todayNumber) ? todayNumber : todayNumber - 1;
+  // Count creative days only. Rest days bridge a streak, but never add days or XP.
+  // Today remains available after two full rest days; clock rollback cannot count future activity.
+  const pastDays = days.filter((day) => day <= todayNumber);
   let streak = 0;
-  while (activeDays.has(cursor)) { streak++; cursor--; }
+  const latest = pastDays[pastDays.length - 1];
+  if (latest !== undefined && todayNumber - latest <= STREAK_REST_DAYS + 1) {
+    for (let i = pastDays.length - 1; i >= 0; i--) {
+      if (i < pastDays.length - 1 && pastDays[i + 1] - pastDays[i] > STREAK_REST_DAYS + 1) break;
+      streak++;
+    }
+  }
   const xp = entries.reduce((total, [, mask]) => total + dayXp(mask), 0);
   const level = Math.floor(xp / LEVEL_XP) + 1;
   const weekStart = todayNumber - ((new Date(todayNumber * DAY_MS).getUTCDay() + 6) % 7);
@@ -138,6 +148,7 @@ export function buildProgressView(data: ProgressData, now: Date, storageAvailabl
     streak,
     bestStreak,
     activeToday: todayMask > 0,
+    weeklyDays: days.filter((day) => day >= weekStart && day <= todayNumber).length,
     storageAvailable,
     week: weekdayLabels.map((label, index) => {
       const day = weekStart + index;
@@ -148,8 +159,8 @@ export function buildProgressView(data: ProgressData, now: Date, storageAvailabl
       { id: 'first-sound', title: 'First sound', description: 'Edit your first beat or melody.', earned: hasAction('create') },
       { id: 'first-export', title: 'Track finisher', description: 'Export your first WAV.', earned: hasAction('export') },
       { id: 'complete-session', title: 'Full session', description: 'Complete all three quests in one day.', earned: entries.some(([, mask]) => mask === COMPLETE_DAY) },
-      { id: 'three-day', title: 'Finding rhythm', description: 'Make music on three consecutive days.', earned: bestStreak >= 3 },
-      { id: 'seven-day', title: 'In the groove', description: 'Make music on seven consecutive days.', earned: bestStreak >= 7 },
+      { id: 'three-day', title: 'Finding rhythm', description: 'Build a three-day creative streak. Rest days are welcome.', earned: bestStreak >= 3 },
+      { id: 'seven-day', title: 'In the groove', description: 'Build a seven-day creative streak. Rest days are welcome.', earned: bestStreak >= 7 },
       { id: 'level-five', title: 'Growing artist', description: 'Reach level five.', earned: level >= 5 },
     ],
   };
