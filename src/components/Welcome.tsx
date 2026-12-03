@@ -17,6 +17,8 @@ import { FeedbackButton } from './FeedbackButton';
 import { PremiumHome } from './PremiumHome';
 import { StudioHome } from './StudioHome';
 import { useStudioPreferences } from '../studio/preferences';
+import { applyPlan } from '../generate/apply';
+import { toSongPlan } from '../studio/playground';
 
 export const useOverlays = create<{ templates: boolean; shortcuts: boolean; exportPlatforms: boolean }>(() => ({ templates: false, shortcuts: false, exportPlatforms: false }));
 
@@ -102,6 +104,22 @@ export function Welcome() {
       onImport={go('file', () => openAnyFile())}
       onTemplates={() => useOverlays.setState({ templates: true })}
       onTemplate={(id) => { void go(`template:${id}`, () => openTemplate(id))(); }}
+      onOpenPattern={async (pattern) => {
+        setBusy('playground');
+        const before = useStore.getState();
+        try {
+          const plan = toSongPlan(pattern);
+          await engine.unlock();
+          await applyPlan(plan, { label: 'Open playground idea' });
+          const first = useStore.getState().project.regions[0];
+          useStore.getState().selectRegion(first);
+          useStore.getState().set({ audioReady: true, bottom: 'editor' });
+        } catch (error) {
+          // Keep the existing song and its history intact if opening the new idea fails.
+          useStore.getState().set({ project: before.project, past: before.past, future: before.future, activeTransaction: before.activeTransaction, selectedRegionId: before.selectedRegionId, selectedTrackId: before.selectedTrackId, selectedNoteIds: before.selectedNoteIds });
+          throw error;
+        } finally { setBusy(null); }
+      }}
     />
   );
   return (

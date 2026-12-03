@@ -4,6 +4,8 @@ import { ProgressPanel } from './ProgressPanel';
 import { TEMPLATES } from '../templates';
 import { DesignSwitch, ProgressVisibility } from './StudioDesign';
 import { useStudioPreferences } from '../studio/preferences';
+import { Playground } from './Playground';
+import type { PlaygroundPattern } from '../studio/playground';
 import './premium.css';
 
 export interface PremiumHomeProps {
@@ -18,6 +20,7 @@ export interface PremiumHomeProps {
   onImport: () => void;
   onTemplates: () => void;
   onTemplate: (id: string) => void;
+  onOpenPattern: (pattern: PlaygroundPattern) => Promise<void>;
 }
 
 function Icon({ name, size = 22 }: { name: 'home' | 'studio' | 'grid' | 'spark' | 'mic' | 'plus' | 'folder' | 'music' | 'award'; size?: number }) {
@@ -78,7 +81,7 @@ function RhythmArt({ type }: { type: 'beat' | 'voice' | 'blank' }) {
   return <div className="bg-mini-art bg-key-art" aria-hidden="true">{Array.from({length:8},(_,i)=><span key={i}>{![2,6].includes(i)&&<i/>}</span>)}</div>;
 }
 
-export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurprise,onBlank,onHum,onImport,onTemplates,onTemplate}:PremiumHomeProps) {
+export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurprise,onBlank,onHum,onImport,onTemplates,onTemplate,onOpenPattern}:PremiumHomeProps) {
   const locked = busy !== null;
   const showProgress = useStudioPreferences((s) => s.showProgress);
   const featured = TEMPLATES.filter((template) => template.id === 'trap' || template.id === 'jersey-club');
@@ -104,12 +107,13 @@ export function PremiumHome({projectName,hasSavedProject,busy,onContinue,onSurpr
       <div className="bg-workspace">
         <div className="bg-create-column">
           <section className="bg-hero" aria-labelledby="bg-hero-title">
-            <div className="bg-hero-copy"><span className="bg-kicker"><span/> MADE FOR YOUR IDEAS</span><h2 id="bg-hero-title">Make it yours.<br/><em>Find your flow.</em></h2><p>Turn that rhythm in your head into something you can press play on.</p><button className="bg-button bg-button-primary" disabled={locked} onClick={onSurprise}><Icon name="spark" size={19}/>{busy==='surprise'?'Creating your beat…':'Make a beat'}</button><span className="bg-hero-caption">Start small. Make it yours.</span></div>
+            <div className="bg-hero-copy"><span className="bg-kicker">MADE FOR YOUR IDEAS</span><h2 id="bg-hero-title">Make a little.<br/><em>Find your sound.</em></h2><p>Turn that rhythm in your head into something you can press play on.</p><button className="bg-button bg-button-primary" disabled={locked} onClick={() => document.getElementById('bgp-title')?.scrollIntoView({ block: 'start' })}><Icon name="spark" size={19}/>Try the sound pads</button><span className="bg-hero-caption">Start small. Make it yours.</span></div>
             <RecordArtwork/>
           </section>
           <section className="bg-project" aria-label={hasSavedProject?'Continue your project':'Explore your studio'}>
             <div className="bg-project-icon"><Icon name="music" size={25}/></div><div className="bg-project-copy"><span>{hasSavedProject?'PICK UP WHERE YOU LEFT OFF':'YOUR STUDIO IS READY'}</span><h2 title={projectName}>{projectName || 'Your first track'}</h2><p>{hasSavedProject?'Your latest project, saved on this browser.':'Explore a starter track, then make it your own.'}</p></div><button className="bg-button bg-button-secondary" disabled={locked} onClick={onContinue}>{hasSavedProject?'Continue session':'Open studio'}</button>
           </section>
+          <Playground onOpen={onOpenPattern} disabled={locked}/>
           <section className="bg-style-section" aria-labelledby="bg-style-title">
             <div className="bg-section-heading"><div><p className="bg-eyebrow">CHOOSE YOUR GROOVE</p><h2 id="bg-style-title">Start with your sound.</h2></div></div>
             <div className="bg-style-grid">

@@ -46,5 +46,10 @@
       "destination": "/index.html"
     }
   ],
-  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund"
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "git": {
+    "deploymentEnabled": {
+      "review/finish-beatguide": false
+    }
+  }
 }
