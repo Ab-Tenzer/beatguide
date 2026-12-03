@@ -6,6 +6,7 @@ import { useStudioPreferences } from '../studio/preferences';
 import { ProgressPanel } from './ProgressPanel';
 import { DesignSwitch, ProgressVisibility } from './StudioDesign';
 import { FeedbackButton } from './FeedbackButton';
+import { Playground } from './Playground';
 import * as I from './Icons';
 import './studio-home.css';
 
@@ -25,7 +26,7 @@ function SessionArtwork() {
 }
 
 export function StudioHome(props: PremiumHomeProps) {
-  const { projectName, hasSavedProject, busy, onContinue, onBlank, onHum, onMix, onImport, onTemplates, onTemplate } = props;
+  const { projectName, hasSavedProject, busy, onContinue, onBlank, onHum, onMix, onImport, onTemplates, onTemplate, onOpenPattern } = props;
   const shown = useStudioPreferences((s) => s.showProgress);
   const locked = busy !== null;
   const featured = ['trap', 'jersey-club', 'lofi', 'house'].map((id) => TEMPLATES.find((template) => template.id === id)!);
@@ -47,6 +48,7 @@ export function StudioHome(props: PremiumHomeProps) {
         <div className="bgs-content">
           <section className="bgs-hero"><div className="bgs-hero-copy"><span>AN IDEA IS ENOUGH</span><h2>Your sound.<br/><em>Your rules.</em></h2><p>Build a beat, record a melody, or make something that doesn’t have a name yet.</p><div className="bgs-hero-actions"><button className="bgs-primary" onClick={onContinue} disabled={locked}><I.Play/>{hasSavedProject ? 'Open your studio' : 'Enter the studio'}</button><button className="bgs-secondary" onClick={onBlank} disabled={locked}>Start fresh</button></div><small>Guidance when you want it. Creative freedom, always.</small></div><SessionArtwork/></section>
           <section className="bgs-current"><span className="bgs-current-icon"><I.Wave/></span><div><span>{hasSavedProject ? 'YOUR CURRENT PROJECT' : 'A STARTER TO EXPLORE'}</span><strong>{projectName || 'Untitled idea'}</strong></div><button onClick={onContinue} disabled={locked}>Continue making</button></section>
+          <Playground onOpen={onOpenPattern} disabled={locked}/>
           <section className="bgs-sounds" aria-labelledby="studio-sounds-title"><div className="bgs-section-title"><div><span>START WITH A SPARK</span><h2 id="studio-sounds-title">Pick a sound. Make it yours.</h2></div><button onClick={onTemplates} disabled={locked}>All {TEMPLATES.length} starters</button></div>
             <div className="bgs-sound-grid">{featured.map((template, i) => <button key={template.id} className="bgs-sound-card" onClick={() => onTemplate(template.id)} disabled={locked} aria-label={`Start ${template.plan.name} template`} style={{ '--sound': hues[i] } as CSSProperties}><div className={`bgs-sound-art bgs-sound-art-${i}`} aria-hidden="true">{Array.from({ length: 12 }, (_, n) => <i key={n} style={{ height: `${18 + ((n * 11 + i * 13) % 38)}px` }}/>)}</div><span className="bgs-sound-tempo">{template.plan.bpm} BPM</span><strong>{template.plan.name}</strong><p>{descriptions[template.id]}</p><span className="bgs-sound-open"><I.Play width={14} height={14}/>Open starter</span></button>)}</div>
             <p className="bgs-save-note">Opening a starter replaces the current song. Save a project backup to keep it.</p>
